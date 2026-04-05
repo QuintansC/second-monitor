@@ -2,6 +2,7 @@ import time
 import mss
 import pyautogui
 from src.encoder import screenshot_to_jpeg
+from src.cursor import get_cursor_type
 
 
 def list_monitors():
@@ -34,9 +35,8 @@ def generate_frames(monitor_index: int = 1, fps: int = 20, quality: int = 60, ma
             start = time.monotonic()
 
             screenshot = sct.grab(monitor)
-
-            # Posição atual do cursor (absoluta no desktop virtual)
             cursor_pos = pyautogui.position()
+            cursor_type = get_cursor_type()
 
             frame = screenshot_to_jpeg(
                 screenshot,
@@ -44,6 +44,7 @@ def generate_frames(monitor_index: int = 1, fps: int = 20, quality: int = 60, ma
                 max_width=max_width,
                 cursor_pos=(cursor_pos.x, cursor_pos.y),
                 monitor_rect=monitor_rect,
+                cursor_type=cursor_type,
             )
 
             yield (

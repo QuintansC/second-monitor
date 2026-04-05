@@ -44,7 +44,18 @@ def input_event():
 
 
 if __name__ == "__main__":
+    import atexit
+    import signal
     import socket
+    from src.virtual_display import setup as vd_setup, teardown as vd_teardown
+
+    # Liga monitor virtual automaticamente
+    print("\n  Verificando monitor virtual...")
+    vd_setup()
+
+    # Desliga monitor virtual ao fechar (Ctrl+C ou fechamento)
+    atexit.register(vd_teardown)
+    signal.signal(signal.SIGINT, lambda *_: (vd_teardown(), exit(0)))
 
     print("\n  Segunda Tela rodando em:")
     print("  -> http://localhost:5000")
