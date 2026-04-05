@@ -1,12 +1,51 @@
-from flask import Flask, render_template, jsonify, request, Response
+import os
+import secrets
+
+from flask import Flask, render_template, jsonify, request, Response, session, redirect
 from src.capture import list_monitors, generate_frames
 from src.input_handler import handle_input
 
 app = Flask(__name__)
+app.secret_key = secrets.token_bytes(32)
+
+# Senha gerada automaticamente ou via variavel de ambiente
+_password = os.environ.get("SM_PASSWORD") or secrets.token_hex(3)
 
 # Monitor ativo no momento (compartilhado entre stream e input)
 _active_monitor = 1
 
+
+# ── Autenticação ─────────────────────────────────────────────────────────
+
+@app.before_request
+def require_auth():
+    """Bloqueia todas as rotas se não estiver autenticado."""
+    if request.endpoint in ("login", "static"):
+        return
+    if not session.get("auth"):
+        if request.path.startswith("/api/") or request.path == "/stream":
+            return Response("Unauthorized", status=403)
+        return redirect("/login")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = False
+    if request.method == "POST":
+        if request.form.get("password") == _password:
+            session["auth"] = True
+            return redirect("/")
+        error = True
+    return render_template("login.html", error=error)
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/login")
+
+
+# ── Rotas principais ─────────────────────────────────────────────────────
 
 @app.route("/")
 def index():
@@ -57,7 +96,10 @@ if __name__ == "__main__":
     atexit.register(vd_teardown)
     signal.signal(signal.SIGINT, lambda *_: (vd_teardown(), exit(0)))
 
-    print("\n  Segunda Tela rodando em:")
+    print(f"\n  Senha de acesso: {_password}")
+    print("  (defina SM_PASSWORD para usar uma senha fixa)\n")
+
+    print("  Segunda Tela rodando em:")
     print("  -> http://localhost:5000")
 
     hostname = socket.gethostname()

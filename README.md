@@ -136,6 +136,46 @@ A barra de controle fica oculta no topo da tela. **Mova o mouse para o topo** pa
 
 ---
 
+## Seguranca / Security
+
+O app exige senha para acessar. Ao iniciar o servidor, uma senha aleatoria e gerada e exibida no terminal:
+
+> The app requires a password to access. On startup, a random password is generated and shown in the terminal:
+
+```
+  Senha de acesso: a3f2b1
+```
+
+No notebook, ao abrir o link, voce vera uma tela de login. Digite a senha do terminal para entrar.
+
+> On the notebook, when you open the link, you'll see a login screen. Enter the terminal password to proceed.
+
+### Senha personalizada / Custom password
+
+Para definir uma senha fixa (util para nao precisar ver o terminal toda vez):
+
+> To set a fixed password (useful to avoid checking the terminal every time):
+
+```bash
+# Windows (PowerShell)
+$env:SM_PASSWORD="minha-senha"; python app.py
+
+# Linux / macOS
+SM_PASSWORD="minha-senha" python app.py
+```
+
+### Por que isso e importante? / Why does this matter?
+
+Sem autenticacao, **qualquer pessoa na mesma rede Wi-Fi** poderia acessar e controlar seu PC. A senha garante que apenas voce (com acesso ao terminal) consiga se conectar.
+
+> Without authentication, **anyone on the same Wi-Fi network** could access and control your PC. The password ensures only you (with terminal access) can connect.
+
+> **Nota:** O app roda apenas na rede local. Nao e acessivel pela internet (a menos que voce configure port forwarding no roteador, o que nao e recomendado).
+
+> **Note:** The app runs on the local network only. It's not accessible from the internet (unless you configure port forwarding on your router, which is not recommended).
+
+---
+
 ## Monitor virtual / Virtual Display
 
 Para usar como **extensao de tela** (arrastar janelas), voce precisa de um monitor virtual.
@@ -171,7 +211,8 @@ second-monitor/
 │   ├── input_handler.py   # Mouse/teclado remoto (pyautogui)
 │   └── virtual_display.py # Liga/desliga monitor virtual
 ├── templates/
-│   └── index.html         # Interface web (controles + canvas)
+│   ├── index.html         # Interface web (controles + canvas)
+│   └── login.html         # Tela de login (autenticacao)
 └── static/
     └── js/                # (assets estaticos)
 ```
