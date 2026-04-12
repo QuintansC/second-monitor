@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Segunda Tela</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #controls {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(6px);
+      z-index: 10;
+      font-size: 13px;
+      transform: translateY(-100%);
+      transition: transform 0.3s ease;
+    }
+
+    #controls.visible { transform: translateY(0); }
+
+    label { color: #aaa; }
+
+    select, input[type="range"] {
+      background: #222;
+      color: #fff;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 13px;
+    }
+
+    button {
+      padding: 4px 14px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    #btn-start { background: #22c55e; color: #000; }
+    #btn-stop  { background: #ef4444; color: #fff; }
+    #btn-fullscreen { background: #3b82f6; color: #fff; }
+
+    .spacer { margin-left: auto; }
+
+    #input-toggle {
+      background: #333; color: #aaa;
+    }
+
+    #input-toggle.active {
+      background: #f59e0b; color: #000;
+    }
+
+    #screen-wrapper {
+      width: 100vw;
+      height: 100vh;
+      display: none;
+      position: relative;
+      cursor: none;
+    }
+
+    #screen {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #111;
+      font-size: 16px;
+      color: #888;
+    }
+
+    #overlay.hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div id="controls">
+    <label>Monitor</label>
+    <select id="sel-monitor"></select>
+
+    <label>FPS</label>
+    <input id="inp-fps" type="range" min="5" max="60" value="30" style="width:80px" />
+    <span id="fps-val">30</span>
+
+    <label>Qualidade</label>
+    <input id="inp-quality" type="range" min="10" max="95" value="50" style="width:80px" />
+    <span id="quality-val">50</span>
+
+    <label>Resolução</label>
+    <select id="sel-res">
+      <option value="0">Nativa</option>
+      <option value="1920">1920px</option>
+      <option value="1366">1366px</option>
+      <option value="1280" selected>1280px</option>
+      <option value="960">960px</option>
+      <option value="800">800px</option>
+    </select>
+
+    <button id="btn-start">Iniciar</button>
+    <button id="btn-stop">Parar</button>
+
+    <span class="spacer"></span>
+    <button id="input-toggle">Mouse/Teclado: OFF</button>
+    <button id="btn-fullscreen">&#x26F6; Fullscreen</button>
+  </div>
+
+  <div id="screen-wrapper">
+    <img id="screen" alt="stream" />
+  </div>
+
+  <div id="overlay">
+    <span>Pronto</span>
+    <small>Mova o mouse para o topo da tela para ver os controles</small>
+  </div>
+
+  <script>
+    const screenWrapper = document.getElementById("screen-wrapper");
+    const screen = document.getElementById("screen");
+    const overlay = document.getElementById("overlay");
+    const controls = document.getElementById("controls");
+    const selMonitor = document.getElementById("sel-monitor");
+    const inpFps = document.getElementById("inp-fps");
+    const fpsVal = document.getElementById("fps-val");
+    const inpQuality = document.getElementById("inp-quality");
+    const qualityVal = document.getElementById("quality-val");
+    const inputToggle = document.getElementById("input-toggle");
+
+    let inputEnabled = false;
+    let streaming = false;
+
+    // ── Auto-ocultar barra ──────────────────────────────────────────────
+    let hideTimer;
+    function showControls() {
+      controls.classList.add("visible");
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        controls.classList.remove("visible");
+      }, 3000);
+    }
+
+    // Mostra a barra quando o mouse chega no topo (30px)
+    document.addEventListener("mousemove", (e) => {
+      if (e.clientY < 30) {
+        showControls();
+      }
+    });
+
+    // Mantém visível enquanto o mouse está sobre os controles
+    controls.addEventListener("mouseenter", () => {
+      clearTimeout(hideTimer);
+      controls.classList.add("visible");
+    });
+
+    controls.addEventListener("mouseleave", () => {
+      hideTimer = setTimeout(() => {
+        controls.classList.remove("visible");
+      }, 1500);
+    });
+
+    // Mostra a barra no início pra configurar
+    showControls();
+
+    // ── Carregar monitores ──────────────────────────────────────────────
+    fetch("/api/monitors")
+      .then(r => r.json())
+      .then(monitors => {
+        selMonitor.innerHTML = monitors
+          .map(m => '<option value="' + m.index + '">Monitor ' + m.index + ' (' + m.width + 'x' + m.height + ')</option>')
+          .join("");
+      })
+      .catch(() => {
+        selMonitor.innerHTML = '<option value="1">Monitor 1</option>';
+      });
+
+    // ── Sliders ─────────────────────────────────────────────────────────
+    inpFps.addEventListener("input", () => { fpsVal.textContent = inpFps.value; });
+    inpQuality.addEventListener("input", () => { qualityVal.textContent = inpQuality.value; });
+
+    const selRes = document.getElementById("sel-res");
+
+    // ── Iniciar / Parar stream ──────────────────────────────────────────
+    document.getElementById("btn-start").addEventListener("click", () => {
+      const params = new URLSearchParams({
+        monitor: selMonitor.value,
+        fps: inpFps.value,
+        quality: inpQuality.value,
+        max_width: selRes.value,
+      });
+      screen.src = "/stream?" + params.toString();
+      screenWrapper.style.display = "block";
+      overlay.classList.add("hidden");
+      streaming = true;
+    });
+
+    document.getElementById("btn-stop").addEventListener("click", () => {
+      screen.src = "";
+      screenWrapper.style.display = "none";
+      overlay.classList.remove("hidden");
+      streaming = false;
+    });
+
+    // ── Toggle input ────────────────────────────────────────────────────
+    inputToggle.addEventListener("click", () => {
+      inputEnabled = !inputEnabled;
+      inputToggle.classList.toggle("active", inputEnabled);
+      inputToggle.textContent = "Mouse/Teclado: " + (inputEnabled ? "ON" : "OFF");
+      screenWrapper.style.cursor = inputEnabled ? "none" : "default";
+    });
+
+    // ── Fullscreen ──────────────────────────────────────────────────────
+    document.getElementById("btn-fullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    // ── Enviar input ────────────────────────────────────────────────────
+    function sendInput(event) {
+      fetch("/api/input", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(event),
+      }).catch(() => {});
+    }
+
+    // Calcula posição relativa (0.0 a 1.0) dentro da imagem real
+    function getRelativePos(e) {
+      const rect = screen.getBoundingClientRect();
+      const imgRatio = screen.naturalWidth / screen.naturalHeight;
+      const boxRatio = rect.width / rect.height;
+
+      let imgLeft, imgTop, imgW, imgH;
+      if (imgRatio > boxRatio) {
+        imgW = rect.width;
+        imgH = rect.width / imgRatio;
+        imgLeft = rect.left;
+        imgTop = rect.top + (rect.height - imgH) / 2;
+      } else {
+        imgH = rect.height;
+        imgW = rect.height * imgRatio;
+        imgTop = rect.top;
+        imgLeft = rect.left + (rect.width - imgW) / 2;
+      }
+
+      const x = Math.max(0, Math.min(1, (e.clientX - imgLeft) / imgW));
+      const y = Math.max(0, Math.min(1, (e.clientY - imgTop) / imgH));
+      return { x, y };
+    }
+
+    function buttonName(btn) {
+      if (btn === 2) return "right";
+      if (btn === 1) return "middle";
+      return "left";
+    }
+
+    // ── Mouse events ────────────────────────────────────────────────────
+    let moveThrottle = 0;
+
+    screenWrapper.addEventListener("mousemove", (e) => {
+      if (!inputEnabled || !streaming) return;
+      const now = Date.now();
+      if (now - moveThrottle < 16) return;
+      moveThrottle = now;
+
+      const pos = getRelativePos(e);
+      sendInput({ type: "move", ...pos });
+
+      if (e.clientY < 30) showControls();
+    });
+
+    screenWrapper.addEventListener("click", (e) => {
+      if (!inputEnabled || !streaming) return;
+      if (e.target.closest("#controls")) return;
+      const pos = getRelativePos(e);
+      sendInput({ type: "click", ...pos, button: buttonName(e.button) });
+    });
+
+    screenWrapper.addEventListener("dblclick", (e) => {
+      if (!inputEnabled || !streaming) return;
+      const pos = getRelativePos(e);
+      sendInput({ type: "dblclick", ...pos });
+    });
+
+    screenWrapper.addEventListener("auxclick", (e) => {
+      if (!inputEnabled || !streaming) return;
+      e.preventDefault();
+      const pos = getRelativePos(e);
+      sendInput({ type: "click", ...pos, button: buttonName(e.button) });
+    });
+
+    screenWrapper.addEventListener("contextmenu", (e) => {
+      if (inputEnabled) e.preventDefault();
+    });
+
+    screenWrapper.addEventListener("wheel", (e) => {
+      if (!inputEnabled || !streaming) return;
+      e.preventDefault();
+      const pos = getRelativePos(e);
+      const delta = e.deltaY > 0 ? -3 : 3;
+      sendInput({ type: "scroll", ...pos, delta });
+    }, { passive: false });
+
+    // ── Keyboard events ─────────────────────────────────────────────────
+    const KEY_MAP = {
+      "Enter": "enter", "Backspace": "backspace", "Tab": "tab",
+      "Escape": "escape", "Delete": "delete", "Insert": "insert",
+      "Home": "home", "End": "end", "PageUp": "pageup", "PageDown": "pagedown",
+      "ArrowUp": "up", "ArrowDown": "down", "ArrowLeft": "left", "ArrowRight": "right",
+      "F1": "f1", "F2": "f2", "F3": "f3", "F4": "f4", "F5": "f5", "F6": "f6",
+      "F7": "f7", "F8": "f8", "F9": "f9", "F10": "f10", "F11": "f11", "F12": "f12",
+      " ": "space", "Control": "ctrl", "Alt": "alt", "Shift": "shift",
+      "Meta": "win",
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (!inputEnabled || !streaming) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      e.preventDefault();
+
+      const mapped = KEY_MAP[e.key];
+      if (mapped) {
+        sendInput({ type: "keydown", key: mapped });
+      } else if (e.key.length === 1) {
+        sendInput({ type: "keypress", text: e.key });
+      }
+    });
+  </script>
+</body>
+</html>

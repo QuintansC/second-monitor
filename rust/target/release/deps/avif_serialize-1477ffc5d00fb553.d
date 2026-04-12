@@ -1,0 +1,10 @@
+C:\Users\gusta\Downloads\second-monitor-master\second-monitor-master\rust\target\release\deps\avif_serialize-1477ffc5d00fb553.d: C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\lib.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\boxes.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\constants.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\writer.rs
+
+C:\Users\gusta\Downloads\second-monitor-master\second-monitor-master\rust\target\release\deps\libavif_serialize-1477ffc5d00fb553.rlib: C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\lib.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\boxes.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\constants.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\writer.rs
+
+C:\Users\gusta\Downloads\second-monitor-master\second-monitor-master\rust\target\release\deps\libavif_serialize-1477ffc5d00fb553.rmeta: C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\lib.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\boxes.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\constants.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\writer.rs
+
+C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\lib.rs:
+C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\boxes.rs:
+C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\constants.rs:
+C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\avif-serialize-0.8.8\src\writer.rs:

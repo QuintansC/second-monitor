@@ -1,0 +1,5 @@
+flask
+mss
+numpy
+opencv-python-headless
+pyautogui

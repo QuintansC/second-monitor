@@ -1,0 +1,11 @@
+C:\Users\gusta\Downloads\second-monitor-master\second-monitor-master\rust\target\debug\deps\av1_grain-f0bd2e0d2e8f1515.d: C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\lib.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\create.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\diff.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\diff\solver.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\diff\solver\util.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\parse.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\util.rs
+
+C:\Users\gusta\Downloads\second-monitor-master\second-monitor-master\rust\target\debug\deps\libav1_grain-f0bd2e0d2e8f1515.rmeta: C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\lib.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\create.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\diff.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\diff\solver.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\diff\solver\util.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\parse.rs C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\util.rs
+
+C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\lib.rs:
+C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\create.rs:
+C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\diff.rs:
+C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\diff\solver.rs:
+C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\diff\solver\util.rs:
+C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\parse.rs:
+C:\Users\gusta\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\av1-grain-0.2.5\src\util.rs:

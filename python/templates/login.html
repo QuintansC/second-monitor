@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Segunda Tela - Login</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #111;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-box {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 40px;
+      width: 360px;
+      text-align: center;
+    }
+
+    h1 { font-size: 22px; margin-bottom: 8px; }
+
+    .subtitle {
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 16px;
+      background: #222;
+      border: 1px solid #444;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 4px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+
+    input[type="password"]:focus {
+      border-color: #3b82f6;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: #2563eb; }
+
+    .error {
+      color: #ef4444;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .hint {
+      color: #666;
+      font-size: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <form class="login-box" method="POST" action="/login">
+    <h1>Segunda Tela</h1>
+    <p class="subtitle">Digite a senha exibida no terminal do servidor</p>
+    <p class="error" id="error-msg" style="display:none">Senha incorreta</p>
+    <script>
+      if (new URLSearchParams(location.search).get('error'))
+        document.getElementById('error-msg').style.display = 'block';
+    </script>
+    <input type="password" name="password" placeholder="------" autofocus required>
+    <button type="submit">Entrar</button>
+    <p class="hint">A senha aparece no terminal ao iniciar o servidor</p>
+  </form>
+</body>
+</html>

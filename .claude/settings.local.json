@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rustc --version)",
+      "Bash(cargo --version)",
+      "Bash(cargo check:*)",
+      "Bash(mkdir -p python/src)",
+      "Bash(mkdir -p rust/templates)",
+      "Bash(cp -r templates/* python/templates/)",
+      "Bash(mkdir -p python/templates)",
+      "Bash(cp templates/index.html templates/login.html python/templates/)",
+      "Bash(cp templates/index.html templates/login.html rust/templates/)",
+      "Bash(mv app.py build.py install.py requirements.txt python/)"
+    ]
+  }
+}

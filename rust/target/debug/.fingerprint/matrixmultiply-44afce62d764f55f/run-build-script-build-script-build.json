@@ -1,0 +1,1 @@
+{"rustc":11689572559507982127,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[15826188163127377936,"build_script_build",false,2838281144256707922]],"local":[{"RerunIfChanged":{"output":"debug\\build\\matrixmultiply-44afce62d764f55f\\output","paths":["build.rs"]}}],"rustflags":[],"config":0,"compile_kind":0}
