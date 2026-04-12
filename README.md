@@ -7,7 +7,7 @@
 **Transforme qualquer computador em um segundo monitor via rede local.**
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://python.org)
-[![Flask](https://img.shields.io/badge/Flask-Web_Server-000000?logo=flask)](https://flask.palletsprojects.com)
+[![Rust](https://img.shields.io/badge/Rust-2021_edition-orange?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-blue)]()
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
@@ -17,12 +17,33 @@
   PC Principal (servidor)              Notebook (cliente)
   +-----------------------+            +-------------------+
   |  python app.py        | ---------> | Browser abre      |
-  |  captura a tela       |   Wi-Fi    | http://IP:5000    |
-  |  envia via MJPEG      |            | exibe a tela!     |
+  |    ou                 |   Wi-Fi    | http://IP:5000    |
+  |  ./second-monitor     |            | exibe a tela!     |
   +-----------------------+            +-------------------+
 ```
 
 </div>
+
+---
+
+## Implementacoes / Implementations
+
+Este repositorio tem **duas implementacoes independentes** do mesmo app:
+
+> This repository has **two independent implementations** of the same app:
+
+| | Python | Rust |
+|---|---|---|
+| **Pasta / Folder** | `python/` | `rust/` |
+| **Entrada / Entry** | `python app.py` | `cargo run --release` |
+| **Dependencias** | Flask, mss, OpenCV, pyautogui | axum, tokio, DXGI (Windows) |
+| **Captura** | mss (GDI) | DXGI Desktop Duplication |
+| **Encoding** | OpenCV (libjpeg) | turbojpeg (libjpeg-turbo) |
+| **Maturidade** | Estavel | Rewrite completo |
+
+A versao Rust foi escrita para eliminar o overhead do interpretador Python, o GIL e a latencia do Flask — o resultado e menor uso de CPU, latencia mais baixa e sem dependencias externas alem do binario compilado.
+
+> The Rust version was written to eliminate Python interpreter overhead, the GIL, and Flask latency — the result is lower CPU usage, lower latency, and no external dependencies beyond the compiled binary.
 
 ---
 
@@ -55,8 +76,9 @@ O servidor roda no PC principal, captura a tela de um monitor (real ou virtual) 
 
 ### Pre-requisitos / Prerequisites
 
-- **Python 3.10+** ([download](https://python.org/downloads))
 - **Dois computadores na mesma rede Wi-Fi**
+- Para a versao Python: **Python 3.10+** ([download](https://python.org/downloads))
+- Para a versao Rust: **Rust toolchain** ([download](https://rustup.rs)) — ou baixe o binario pre-compilado
 
 ### 1. Clonar o repositorio / Clone the repository
 
@@ -65,9 +87,14 @@ git clone https://github.com/SEU_USUARIO/second-monitor.git
 cd second-monitor
 ```
 
-### 2. Instalar / Install
+---
+
+## Versao Python / Python Version
+
+### Instalar / Install
 
 ```bash
+cd python
 python install.py
 ```
 
@@ -78,7 +105,7 @@ O instalador faz tudo automaticamente:
 
 > The installer handles everything automatically: Python deps, firewall, and Virtual Display Driver.
 
-### 3. Rodar / Run
+### Rodar / Run
 
 ```bash
 python app.py
@@ -88,11 +115,44 @@ python app.py
   Segunda Tela rodando em:
   -> http://localhost:5000
   -> http://192.168.1.11:5000
-
-  Use o IP da sua rede local (192.168.x.x) no notebook.
 ```
 
-### 4. Conectar / Connect
+---
+
+## Versao Rust / Rust Version
+
+### Compilar / Build
+
+```bash
+cd rust
+cargo build --release
+```
+
+O binario gerado fica em `rust/target/release/second-monitor` (ou `.exe` no Windows).
+
+> The binary is output to `rust/target/release/second-monitor` (or `.exe` on Windows).
+
+### Rodar / Run
+
+```bash
+cargo run --release
+# ou diretamente:
+./target/release/second-monitor
+```
+
+```
+  Segunda Tela rodando em:
+  -> http://localhost:5000
+  -> http://192.168.1.11:5000
+```
+
+> **Nota Windows:** O primeiro build requer o Visual Studio Build Tools (C++ workload) instalado, pois o crate `windows` compila bindings nativos.
+
+> **Windows note:** The first build requires Visual Studio Build Tools (C++ workload) installed, as the `windows` crate compiles native bindings.
+
+---
+
+## Conectar / Connect
 
 No **notebook/segundo PC**, abra o navegador e acesse:
 
@@ -158,10 +218,12 @@ Para definir uma senha fixa (util para nao precisar ver o terminal toda vez):
 
 ```bash
 # Windows (PowerShell)
-$env:SM_PASSWORD="minha-senha"; python app.py
+$env:SM_PASSWORD="minha-senha"; python app.py      # Python
+$env:SM_PASSWORD="minha-senha"; ./second-monitor   # Rust
 
 # Linux / macOS
-SM_PASSWORD="minha-senha" python app.py
+SM_PASSWORD="minha-senha" python app.py             # Python
+SM_PASSWORD="minha-senha" ./second-monitor          # Rust
 ```
 
 ### Por que isso e importante? / Why does this matter?
@@ -184,9 +246,9 @@ Para usar como **extensao de tela** (arrastar janelas), voce precisa de um monit
 
 ### Windows
 
-Instale o [Virtual Display Driver](https://github.com/itsmikethetech/Virtual-Display-Driver/releases) (gratuito, uma vez so). Depois disso, o `python app.py` liga/desliga o monitor virtual automaticamente.
+Instale o [Virtual Display Driver](https://github.com/itsmikethetech/Virtual-Display-Driver/releases) (gratuito, uma vez so). Depois disso, o servidor liga/desliga o monitor virtual automaticamente ao iniciar/encerrar.
 
-> Install the [Virtual Display Driver](https://github.com/itsmikethetech/Virtual-Display-Driver/releases) (free, one-time). After that, `python app.py` auto-enables/disables the virtual monitor.
+> Install the [Virtual Display Driver](https://github.com/itsmikethetech/Virtual-Display-Driver/releases) (free, one-time). After that, the server auto-enables/disables the virtual monitor on startup/shutdown.
 
 ### Linux
 
@@ -200,81 +262,37 @@ Nao precisa instalar nada. O app usa `xrandr` para criar monitores virtuais auto
 
 ```
 second-monitor/
-├── app.py                 # Servidor Flask + rotas + startup
-├── install.py             # Instalador cross-platform
-├── build.py               # Gera executavel com PyInstaller
-├── requirements.txt       # Dependencias Python
-├── src/
-│   ├── capture.py         # Captura de tela (mss) + loop MJPEG
-│   ├── encoder.py         # Screenshot -> JPEG (OpenCV)
-│   ├── cursor.py          # Deteccao + desenho do cursor real
-│   ├── input_handler.py   # Mouse/teclado remoto (pyautogui)
-│   └── virtual_display.py # Liga/desliga monitor virtual
-├── templates/
-│   ├── index.html         # Interface web (controles + canvas)
-│   └── login.html         # Tela de login (autenticacao)
-└── static/
-    └── js/                # (assets estaticos)
-```
-
----
-
-## Gerar executavel / Build Standalone
-
-Para distribuir sem precisar de Python instalado:
-
-```bash
-python build.py
-```
-
-Gera em `dist/second-monitor/` um executavel standalone.
-
-> Generates a standalone executable in `dist/second-monitor/`.
-
----
-
-## Arquitetura / Architecture
-
-```
-                          rede local / LAN
-                               |
-  +----------------------------+----------------------------+
-  |                                                         |
-  |  PC Principal (servidor)                                |
-  |  +----------------------------------------------------+ |
-  |  | app.py (Flask)                                     | |
-  |  |                                                    | |
-  |  |  GET /           -> index.html                     | |
-  |  |  GET /stream     -> MJPEG (capture.py + encoder.py)| |
-  |  |  GET /api/monitors -> lista de monitores           | |
-  |  |  POST /api/input -> input_handler.py -> pyautogui  | |
-  |  |                                                    | |
-  |  |  capture.py:  mss.grab() -> screenshot             | |
-  |  |  encoder.py:  cv2.imencode() -> JPEG               | |
-  |  |  cursor.py:   GetCursorInfo() -> desenha cursor    | |
-  |  +----------------------------------------------------+ |
-  |                                                         |
-  +---------------------------------------------------------+
-                               |
-                          HTTP / Wi-Fi
-                               |
-  +---------------------------------------------------------+
-  |                                                         |
-  |  Notebook (cliente)                                     |
-  |  +----------------------------------------------------+ |
-  |  | Browser                                            | |
-  |  |                                                    | |
-  |  |  <img src="/stream">     <- recebe frames MJPEG    | |
-  |  |  fetch("/api/input")    -> envia mouse/teclado     | |
-  |  |  mousemove/click/keydown -> captura eventos        | |
-  |  +----------------------------------------------------+ |
-  |                                                         |
-  +---------------------------------------------------------+
+├── python/
+│   ├── app.py                 # Servidor Flask + rotas + startup
+│   ├── install.py             # Instalador cross-platform
+│   ├── build.py               # Gera executavel com PyInstaller
+│   ├── requirements.txt       # Dependencias Python
+│   ├── src/
+│   │   ├── capture.py         # Captura de tela (mss) + loop MJPEG
+│   │   ├── encoder.py         # Screenshot -> JPEG (OpenCV)
+│   │   ├── cursor.py          # Deteccao + desenho do cursor real
+│   │   ├── input_handler.py   # Mouse/teclado remoto (pyautogui)
+│   │   └── virtual_display.py # Liga/desliga monitor virtual
+│   └── templates/
+│       ├── index.html         # Interface web (controles + canvas)
+│       └── login.html         # Tela de login (autenticacao)
+└── rust/
+    ├── Cargo.toml             # Dependencias e perfil de build
+    └── src/
+        ├── main.rs            # Entry point: senha, IPs, shutdown
+        ├── server.rs          # axum routes + middleware de auth
+        ├── capture.rs         # DXGI Desktop Duplication
+        ├── encoder.rs         # turbojpeg encoding + resize
+        ├── cursor.rs          # Deteccao + overlay do cursor
+        ├── input.rs           # enigo mouse/teclado
+        └── virtual_display.rs # PowerShell/xrandr
 ```
 
 ---
 
 ## Tecnologias / Tech Stack
+
+### Python
 
 | Tecnologia | Uso |
 |---|---|
@@ -283,6 +301,19 @@ Gera em `dist/second-monitor/` um executavel standalone.
 | [OpenCV](https://opencv.org) | Encoding JPEG rapido (libjpeg-turbo) |
 | [pyautogui](https://github.com/asweigart/pyautogui) | Controle de mouse/teclado |
 | [NumPy](https://numpy.org) | Manipulacao de arrays de pixels |
+
+### Rust
+
+| Crate | Uso |
+|---|---|
+| [axum](https://github.com/tokio-rs/axum) | Servidor HTTP async |
+| [tokio](https://tokio.rs) | Runtime async |
+| [windows](https://github.com/microsoft/windows-rs) | DXGI Desktop Duplication (captura) |
+| [turbojpeg](https://github.com/honzasp/rust-turbojpeg) | Encoding JPEG via libjpeg-turbo |
+| [enigo](https://github.com/enigo-rs/enigo) | Controle de mouse/teclado |
+| [image](https://github.com/image-rs/image) + [imageproc](https://github.com/image-rs/imageproc) | Overlay de cursor |
+| [tracing](https://github.com/tokio-rs/tracing) | Logging estruturado async-aware |
+| [anyhow](https://github.com/dtolnay/anyhow) | Error handling ergonomico |
 
 ---
 
@@ -293,8 +324,8 @@ Gera em `dist/second-monitor/` um executavel standalone.
 
 1. Verifique se estao na **mesma rede Wi-Fi**
 2. Teste com `ping [IP-do-PC]` no notebook
-3. Verifique o firewall: `python install.py` configura automaticamente
-4. Se o Windows bloqueou o Python: abra `wf.msc`, va em **Regras de Entrada**, e delete regras que bloqueiam `python.exe`
+3. Verifique o firewall: `python install.py` (Python) configura automaticamente; na versao Rust adicione uma regra manual para a porta 5000
+4. Se o Windows bloqueou o executavel: abra `wf.msc`, va em **Regras de Entrada**, e delete regras que bloqueiam o processo
 
 </details>
 
@@ -318,7 +349,14 @@ Gera em `dist/second-monitor/` um executavel standalone.
 </details>
 
 <details>
-<summary><b>Cores distorcidas no stream</b></summary>
+<summary><b>Erro de compilacao Rust no Windows</b></summary>
+
+O crate `windows` requer o Visual Studio Build Tools com o workload **Desktop development with C++**. Instale em [visualstudio.microsoft.com/downloads](https://visualstudio.microsoft.com/downloads/) (secao Build Tools).
+
+</details>
+
+<details>
+<summary><b>Cores distorcidas no stream (Python)</b></summary>
 
 Verifique se esta usando `opencv-python-headless` (e nao `Pillow`). Rode:
 ```bash
